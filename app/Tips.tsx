@@ -1,5 +1,6 @@
 import Screen from "@/components/Screen";
-import { Colors, FontSizes, Spacing } from "@/src/theme";
+import { Colors, FontSizes, Spacing } from "@/constants/theme";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import React from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -25,6 +26,8 @@ function Bullet({ children }: { children: React.ReactNode }) {
     </View>
   );
 }
+
+const colorScheme = useColorScheme();
 
 export default function TipsScreen() {
   return (
@@ -135,18 +138,18 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#CCC",
     borderWidth: 1,
-    borderColor: Colors.border,
+    borderColor: Colors[colorScheme ?? 'light'].accent,
   },
   sectionTitle: {
     fontSize: FontSizes.normal + 2,
     fontWeight: "700",
-    color: Colors.text,
+    color: Colors[colorScheme ?? 'light'].text,
     marginBottom: Spacing.s,
   },
   subTitle: {
     fontSize: FontSizes.normal,
     fontWeight: "600",
-    color: Colors.text,
+    color: Colors[colorScheme ?? 'light'].text,
     marginTop: Spacing.s,
     marginBottom: 2,
   },
@@ -156,13 +159,13 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   bullet: {
-    color: Colors.text,
+    color: Colors[colorScheme ?? 'light'].text,
     marginRight: 6,
     lineHeight: 18,
   },
   bulletText: {
     flex: 1,
-    color: Colors.text,
+    color: Colors[colorScheme ?? 'light'].text,
     fontSize: FontSizes.normal,
     lineHeight: 18,
   },

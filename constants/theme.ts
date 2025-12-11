@@ -5,25 +5,20 @@
 
 import { Platform } from 'react-native';
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
-
 export const Colors = {
   light: {
-    text: '#11181C',
-    background: '#fff',
-    tint: tintColorLight,
-    icon: '#687076',
-    tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    background: "#f9f7fd",
+    text: "#06030b",
+    primary: "#704cc8",
+    secondary:"#dd90d0",
+    accent: "#d475b0",
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
-    icon: '#9BA1A6',
-    tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    background: "#040208",
+    text: "#f6f3fc",
+    primary: "#5a37b3",
+    secondary:"#6d2261",
+    accent: "#882b64",
   },
 };
 
@@ -51,3 +46,15 @@ export const Fonts = Platform.select({
     mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
   },
 });
+
+export const Spacing = {
+  s: 8,
+  m: 16,
+  l: 24,
+};
+
+export const FontSizes = {
+  title: 24,
+  normal: 16,
+  small: 12,
+};

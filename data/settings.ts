@@ -3,6 +3,38 @@ import { CLOTHING_CATEGORIES, ClothingCategory } from "./clothingStorage";
 
 export type CategoryTemperaturePrefs = Record<ClothingCategory, number>;
 
+// Liefert alle Kategorien, die bei dieser Temperatur getragen werden sollten
+// Semantik: "wenn Temperatur niedriger als Slider-Wert -> Kategorie empfehlenswert"
+export function getRecommendedCategoriesForTemp(
+  temp: number,
+  prefs: CategoryTemperaturePrefs
+): ClothingCategory[] {
+  return Object.entries(prefs)
+    .filter(([cat, limit]) => temp < limit) // deine „ab weniger als X°C“ Logik
+    .map(([cat]) => cat as ClothingCategory);
+}
+
+// Baut einen einfachen Text aus Temperatur + empfohlenen Kategorien
+export function buildSuggestionText(
+  temp: number,
+  prefs: CategoryTemperaturePrefs
+): string {
+  const cats = getRecommendedCategoriesForTemp(temp, prefs);
+
+  if (!cats.length) {
+    return `Bei ${temp.toFixed(
+      1
+    )}°C hast du keine speziellen Kategorien im Temperaturprofil hinterlegt.`;
+  }
+
+  const list = cats.join(", ");
+  return `Bei ${temp.toFixed(
+    1
+  )}°C könntest du aus diesen Kategorien etwas anziehen: ${list}.`;
+}
+
+
+
 const PREF_KEY = "category_temp_prefs_v1";
 
 // Standardwerte – kannst du anpassen

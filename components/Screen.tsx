@@ -1,4 +1,5 @@
-import { Colors, FontSizes, Spacing } from "@/src/theme";
+import { Colors, FontSizes, Spacing } from "@/constants/theme";
+import { useColorScheme } from '@/hooks/use-color-scheme';
 import React from "react";
 import {
   ScrollView,
@@ -10,30 +11,47 @@ import {
 type ScreenProps = {
   title: string;
   children: React.ReactNode;
-  /** 
-   * Ob der Inhalt gescrollt werden soll.
-   * Für Screens mit FlatList/SectionList: scroll={false}
-   */
-  scroll?: boolean;
+  scroll?: boolean; // für FlatList-Screens: scroll={false}
 };
 
 export default function Screen({ title, children, scroll = true }: ScreenProps) {
+  const colorScheme = useColorScheme();
+  const theme = Colors[colorScheme ?? "light"];
+
   const inner = (
     <>
       {/* HEADER */}
-      <View style={styles.header}>
-        <Text style={styles.headerText}>{title}</Text>
+      <View
+        style={[
+          baseStyles.header,
+          {
+            borderBottomColor: theme.accent,
+            backgroundColor: theme.background,
+          },
+        ]}
+      >
+        <Text
+          style={[
+            baseStyles.headerText,
+            { color: theme.text },
+          ]}
+        >
+          {title}
+        </Text>
       </View>
 
-      {/* SCREEN CONTENT */}
-      <View style={styles.content}>{children}</View>
+      {/* CONTENT */}
+      <View style={baseStyles.content}>{children}</View>
     </>
   );
 
   if (scroll) {
     return (
       <ScrollView
-        style={styles.container}
+        style={[
+          baseStyles.container,
+          { backgroundColor: theme.background },
+        ]}
         keyboardShouldPersistTaps="handled"
       >
         {inner}
@@ -41,28 +59,32 @@ export default function Screen({ title, children, scroll = true }: ScreenProps) 
     );
   }
 
-  // Variante ohne Scrollen (für FlatList etc.)
-  return <View style={styles.container}>{inner}</View>;
+  return (
+    <View
+      style={[
+        baseStyles.container,
+        { backgroundColor: theme.background },
+      ]}
+    >
+      {inner}
+    </View>
+  );
 }
 
-const styles = StyleSheet.create({
+const baseStyles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: Colors.background,
   },
   header: {
     width: "100%",
     paddingVertical: Spacing.m,
     paddingHorizontal: Spacing.m,
     borderBottomWidth: 1,
-    borderBottomColor: Colors.border,
-    backgroundColor: Colors.background,
-    marginTop: 30, // wie Tailwind "pt-12"
+    marginTop: 30, // wie pt-12
   },
   headerText: {
     fontSize: FontSizes.title,
     fontWeight: "bold",
-    color: Colors.text,
     textAlign: "center",
   },
   content: {

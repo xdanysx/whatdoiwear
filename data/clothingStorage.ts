@@ -5,6 +5,7 @@ export const CLOTHING_CATEGORIES = [
   "Kopfbedeckung",
   "Jacke",
   "T-Shirt",
+  "Hoodie",
   "Pullover",
   "Gürtel",
   "Hose",
@@ -13,11 +14,11 @@ export const CLOTHING_CATEGORIES = [
   "Strümpfe",
   "Sneaker",
   "Stiefel",
+  "Kleid",
   "Accessoire",
 ] as const;
 
 export type ClothingCategory = (typeof CLOTHING_CATEGORIES)[number];
-
 
 // Farben
 export const CLOTHING_COLORS = [
@@ -30,10 +31,10 @@ export const CLOTHING_COLORS = [
   "Orange",
   "Schwarz",
   "Weiß",
+  "Grau",
+  "Braun",
+  "Beige",
 ] as const;
-
-export type ClothingColor = (typeof CLOTHING_COLORS)[number];
-
 
 // Materialien
 export const CLOTHING_MATERIALS = [
@@ -47,17 +48,28 @@ export const CLOTHING_MATERIALS = [
   "Leinen",
   "Softshell",
   "Hardshell",
-  "Leder"
+  "Leder",
 ] as const;
 
+export const CLOTHING_STYLES = [
+  "Casual",
+  "Sportlich",
+  "Elegant",
+  "Business",
+  "Outdoor",
+] as const;
+
+export type ClothingStyle = (typeof CLOTHING_STYLES)[number];
 export type ClothingMaterial = (typeof CLOTHING_MATERIALS)[number];
+export type ClothingColor = (typeof CLOTHING_COLORS)[number];
 
 export type ClothingItem = {
   id: string;
   name: string;
   category: ClothingCategory;
-  color: ClothingColor;
-  material: ClothingMaterial;
+  colors: ClothingColor[];        
+  materials: ClothingMaterial[]; 
+  styles: ClothingStyle[];     
   rainproof: boolean;
   windproof: boolean;
   imageUri: string;
@@ -84,12 +96,10 @@ export async function addClothingItem(
 ): Promise<ClothingItem> {
   try {
     const existing = await getAllClothingItems();
-
     const newItem: ClothingItem = {
       id: Date.now().toString(),
       ...item,
     };
-
     const updated = [newItem, ...existing];
     await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
     return newItem;

@@ -2,9 +2,11 @@ import Screen from "@/components/Screen";
 import {
   CLOTHING_CATEGORIES,
   CLOTHING_COLORS,
+  CLOTHING_STYLES,
   ClothingCategory,
   ClothingColor,
   ClothingItem,
+  ClothingStyle,
   getAllClothingItems,
 } from "@/data/clothingStorage";
 import { Picker } from "@react-native-picker/picker";
@@ -18,14 +20,19 @@ import {
   Text,
   TouchableOpacity,
   useWindowDimensions,
-  View
+  View,
 } from "react-native";
 
 export default function WardrobeScreen() {
   const [clothes, setClothes] = useState<ClothingItem[]>([]);
 
-  const [filterCategory, setFilterCategory] = useState<ClothingCategory | "Alle">("Alle");
-  const [filterColor, setFilterColor] = useState<ClothingColor | "Alle">("Alle");
+  const [filterCategory, setFilterCategory] =
+    useState<ClothingCategory | "Alle">("Alle");
+  const [filterColor, setFilterColor] =
+    useState<ClothingColor | "Alle">("Alle");
+  const [filterStyle, setFilterStyle] =
+    useState<ClothingStyle | "Alle">("Alle");
+
   const [onlyRainproof, setOnlyRainproof] = useState(false);
   const [onlyWindproof, setOnlyWindproof] = useState(false);
 
@@ -35,11 +42,12 @@ export default function WardrobeScreen() {
   // auf breiten Screens Filter immer offen, auf schmalen einklappbar
   const [showFilters, setShowFilters] = useState(isWide);
   useEffect(() => {
-    setShowFilters(isWide); // wenn Fenster breiter/ schmaler wird, anpassen
+    setShowFilters(isWide);
   }, [isWide]);
 
   const loadClothes = async () => {
     const items = await getAllClothingItems();
+    console.log("Loaded clothes:", items); // Debug
     setClothes(items);
   };
 
@@ -50,28 +58,49 @@ export default function WardrobeScreen() {
   const resetFilters = () => {
     setFilterCategory("Alle");
     setFilterColor("Alle");
+    setFilterStyle("Alle");
     setOnlyRainproof(false);
     setOnlyWindproof(false);
   };
 
   const filteredClothes = clothes.filter((item) => {
-    if (filterCategory !== "Alle" && item.category !== filterCategory) return false;
-    if (filterColor !== "Alle" && item.color !== filterColor) return false;
-    if (onlyRainproof && !item.rainproof) return false;
-    if (onlyWindproof && !item.windproof) return false;
-    return true;
+  // Fallback für alte Datenstrukturen:
+  const itemColors: ClothingColor[] = Array.isArray((item as any).colors)
+    ? (item as any).colors
+    : (item as any).color
+    ? [(item as any).color]
+    : [];
+
+  const itemStyles: string[] = Array.isArray((item as any).styles)
+    ? (item as any).styles
+    : [];
+
+  if (filterCategory !== "Alle" && item.category !== filterCategory)
+    return false;
+
+  if (filterColor !== "Alle" && !itemColors.includes(filterColor))
+    return false;
+
+  if (filterStyle !== "Alle" && !itemStyles.includes(filterStyle))
+    return false;
+
+  if (onlyRainproof && !item.rainproof) return false;
+  if (onlyWindproof && !item.windproof) return false;
+
+  return true;
   });
 
   return (
-    <Screen title="Dein Kleiderschrank">
+    <Screen title="Dein Kleiderschrank" scroll={false}>
       {/* FILTER-BEREICH */}
       <View style={styles.filterCard}>
         <View style={styles.filterHeader}>
           <Text style={styles.filterTitle}>Filter</Text>
 
-          {/* Toggle nur auf Handy / schmalen Screens */}
           {!isWide && (
-            <TouchableOpacity onPress={() => setShowFilters((prev) => !prev)}>
+            <TouchableOpacity
+              onPress={() => setShowFilters((prev) => !prev)}
+            >
               <Text style={styles.filterToggleText}>
                 {showFilters ? "Verbergen ▲" : "Anzeigen ▼"}
               </Text>
@@ -87,12 +116,19 @@ export default function WardrobeScreen() {
             ]}
           >
             {/* Kategorie */}
-            <View style={[styles.filterBlock, isWide && styles.filterBlockGrow]}>
+            <View
+              style={[
+                styles.filterBlock,
+                isWide && styles.filterBlockGrow,
+              ]}
+            >
               <Text style={styles.filterLabel}>Kategorie</Text>
               <View style={styles.pickerWrapper}>
                 <Picker
                   selectedValue={filterCategory}
-                  onValueChange={(val) => setFilterCategory(val)}
+                  onValueChange={(val) =>
+                    setFilterCategory(val as ClothingCategory | "Alle")
+                  }
                 >
                   <Picker.Item label="Alle" value="Alle" />
                   {CLOTHING_CATEGORIES.map((cat) => (
@@ -103,16 +139,46 @@ export default function WardrobeScreen() {
             </View>
 
             {/* Farbe */}
-            <View style={[styles.filterBlock, isWide && styles.filterBlockGrow]}>
+            <View
+              style={[
+                styles.filterBlock,
+                isWide && styles.filterBlockGrow,
+              ]}
+            >
               <Text style={styles.filterLabel}>Farbe</Text>
               <View style={styles.pickerWrapper}>
                 <Picker
                   selectedValue={filterColor}
-                  onValueChange={(val) => setFilterColor(val)}
+                  onValueChange={(val) =>
+                    setFilterColor(val as ClothingColor | "Alle")
+                  }
                 >
                   <Picker.Item label="Alle" value="Alle" />
                   {CLOTHING_COLORS.map((c) => (
                     <Picker.Item key={c} label={c} value={c} />
+                  ))}
+                </Picker>
+              </View>
+            </View>
+
+            {/* Stil */}
+            <View
+              style={[
+                styles.filterBlock,
+                isWide && styles.filterBlockGrow,
+              ]}
+            >
+              <Text style={styles.filterLabel}>Stil</Text>
+              <View style={styles.pickerWrapper}>
+                <Picker
+                  selectedValue={filterStyle}
+                  onValueChange={(val) =>
+                    setFilterStyle(val as ClothingStyle | "Alle")
+                  }
+                >
+                  <Picker.Item label="Alle" value="Alle" />
+                  {CLOTHING_STYLES.map((s) => (
+                    <Picker.Item key={s} label={s} value={s} />
                   ))}
                 </Picker>
               </View>
@@ -145,7 +211,9 @@ export default function WardrobeScreen() {
                 style={styles.resetButton}
                 onPress={resetFilters}
               >
-                <Text style={styles.resetButtonText}>Filter zurücksetzen</Text>
+                <Text style={styles.resetButtonText}>
+                  Filter zurücksetzen
+                </Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -162,7 +230,10 @@ export default function WardrobeScreen() {
         renderItem={({ item }) => (
           <View style={styles.item}>
             <View style={styles.imageContainer}>
-              <Image source={{ uri: item.imageUri }} style={styles.image} />
+              <Image
+                source={{ uri: item.imageUri }}
+                style={styles.image}
+              />
               <Text style={styles.imageText} numberOfLines={1}>
                 {item.name}
               </Text>
@@ -201,7 +272,6 @@ const styles = StyleSheet.create({
   filterContent: {
     gap: 8,
   },
-  // auf breiten Screens: alles in einer Zeile
   filterContentRow: {
     flexDirection: "row",
     alignItems: "flex-end",
@@ -254,16 +324,15 @@ const styles = StyleSheet.create({
     fontSize: 12,
   },
 
-  // Rest wie vorher:
   grid: {
     paddingBottom: 40,
   },
   row: {
-    justifyContent: "space-between",
     marginBottom: 8,
+    columnGap: 8,
   },
   item: {
-    width: "32%",
+    flex: 1,
   },
   imageContainer: {
     position: "relative",

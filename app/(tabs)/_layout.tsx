@@ -1,9 +1,8 @@
 import { Tabs } from 'expo-router';
-
 import { HapticTab } from '@/components/haptic-tab';
-import { IconSymbol } from '@/components/ui/icon-symbol';
 import { Colors } from '@/constants/theme';
 import { useColorScheme } from '@/hooks/use-color-scheme';
+import { Ionicons } from "@expo/vector-icons";
 
 
 export default function TabLayout() {
@@ -13,7 +12,7 @@ export default function TabLayout() {
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].accent,
         headerShown: false,
         tabBarButton: HapticTab,
       }}>
@@ -21,28 +20,28 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Kleidung hinzufügen',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="add-circle-outline" size={28} color={color} />,
         }}
       />
       <Tabs.Screen
         name="Closet"
         options={{
           title: 'Kleiderschrank',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="house.fill" color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="shirt-outline" size={28} color={color} />,
         }}
       />
       <Tabs.Screen
         name="OutfitGenerator"
         options={{
           title: 'Dresscode Erstellen',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="paperplane.fill" color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="cloud-outline" size={28} color={color} />,
         }}
       />
       <Tabs.Screen
         name="Settings"
         options={{
           title: 'Einstellungen',
-          tabBarIcon: ({ color }) => <IconSymbol size={28} name="gearshape.fill" color={color} />,
+          tabBarIcon: ({ color }) => <Ionicons name="settings-outline" size={28} color={color} />,
         }}
       />
     </Tabs>
