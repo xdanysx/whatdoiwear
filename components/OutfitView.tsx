@@ -1,5 +1,3 @@
-// src/components/OutfitView.tsx
-
 import { ClothingCategory, ClothingItem } from "@/data/clothingStorage";
 import React from "react";
 import {
@@ -47,7 +45,7 @@ type Props = {
   allowedCategories?: ClothingCategory[]; // z.B. nach Wetter gefiltert
 };
 
-export function OutfitView({ wardrobe, allowedCategories = [] }: Props) {
+export default function OutfitView({ wardrobe, allowedCategories = [] }: Props) {
   const [slotIndex, setSlotIndex] = React.useState<Record<OutfitSlot, number>>({
     head: 0,
     accessories: 0,
@@ -132,7 +130,7 @@ export function OutfitView({ wardrobe, allowedCategories = [] }: Props) {
                   {item.name}
                 </Text>
                 <Text style={styles.itemMeta}>
-                  {item.color} · {item.material}
+                  {item.colors} · {item.materials}
                 </Text>
                 <View style={{ flexDirection: "row", gap: 6, marginTop: 4 }}>
                   {item.rainproof && (

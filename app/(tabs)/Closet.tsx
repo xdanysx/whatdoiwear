@@ -25,14 +25,9 @@ import {
 
 export default function WardrobeScreen() {
   const [clothes, setClothes] = useState<ClothingItem[]>([]);
-
-  const [filterCategory, setFilterCategory] =
-    useState<ClothingCategory | "Alle">("Alle");
-  const [filterColor, setFilterColor] =
-    useState<ClothingColor | "Alle">("Alle");
-  const [filterStyle, setFilterStyle] =
-    useState<ClothingStyle | "Alle">("Alle");
-
+  const [filterCategory, setFilterCategory] = useState<ClothingCategory | "Alle">("Alle");
+  const [filterColor, setFilterColor] = useState<ClothingColor | "Alle">("Alle");
+  const [filterStyle, setFilterStyle] = useState<ClothingStyle | "Alle">("Alle");
   const [onlyRainproof, setOnlyRainproof] = useState(false);
   const [onlyWindproof, setOnlyWindproof] = useState(false);
 

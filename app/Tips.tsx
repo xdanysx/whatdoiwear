@@ -9,25 +9,28 @@ type SectionProps = {
   children: React.ReactNode;
 };
 
-function Section({ title, children }: SectionProps) {
-  return (
-    <View style={styles.section}>
-      <Text style={styles.sectionTitle}>{title}</Text>
-      {children}
-    </View>
-  );
-}
-
-function Bullet({ children }: { children: React.ReactNode }) {
-  return (
-    <View style={styles.bulletRow}>
-      <Text style={styles.bullet}>•</Text>
-      <Text style={styles.bulletText}>{children}</Text>
-    </View>
-  );
-}
-
 const colorScheme = useColorScheme();
+  const theme = Colors[colorScheme ?? "light"];
+  const styles = React.useMemo(() => createStyles(theme), [theme]);
+
+  const Section = ({ title, children }: SectionProps) => {
+    return (
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>{title}</Text>
+        {children}
+      </View>
+    );
+  };
+
+  const Bullet = ({ children }: { children: React.ReactNode }) => {
+    return (
+      <View style={styles.bulletRow}>
+        <Text style={styles.bullet}>•</Text>
+        <Text style={styles.bulletText}>{children}</Text>
+      </View>
+    );
+  };
+
 
 export default function TipsScreen() {
   return (
@@ -128,48 +131,49 @@ export default function TipsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
-  content: {
-    paddingBottom: Spacing.l,
-    gap: Spacing.m,
-  },
-  section: {
-    padding: Spacing.m,
-    borderRadius: 10,
-    backgroundColor: "#CCC",
-    borderWidth: 1,
-    borderColor: Colors[colorScheme ?? 'light'].accent,
-  },
-  sectionTitle: {
-    fontSize: FontSizes.normal + 2,
-    fontWeight: "700",
-    color: Colors[colorScheme ?? 'light'].text,
-    marginBottom: Spacing.s,
-  },
-  subTitle: {
-    fontSize: FontSizes.normal,
-    fontWeight: "600",
-    color: Colors[colorScheme ?? 'light'].text,
-    marginTop: Spacing.s,
-    marginBottom: 2,
-  },
-  bulletRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 4,
-  },
-  bullet: {
-    color: Colors[colorScheme ?? 'light'].text,
-    marginRight: 6,
-    lineHeight: 18,
-  },
-  bulletText: {
-    flex: 1,
-    color: Colors[colorScheme ?? 'light'].text,
-    fontSize: FontSizes.normal,
-    lineHeight: 18,
-  },
-  highlight: {
-    fontWeight: "700",
-  },
-});
+const createStyles = (theme: (typeof Colors)["light"]) =>
+  StyleSheet.create({
+    content: {
+      paddingBottom: Spacing.l,
+      gap: Spacing.m,
+    },
+    section: {
+      padding: Spacing.m,
+      borderRadius: 10,
+      backgroundColor: "#CCC",
+      borderWidth: 1,
+      borderColor: theme.accent,
+    },
+    sectionTitle: {
+      fontSize: FontSizes.normal + 2,
+      fontWeight: "700",
+      color: theme.text,
+      marginBottom: Spacing.s,
+    },
+    subTitle: {
+      fontSize: FontSizes.normal,
+      fontWeight: "600",
+      color: theme.text,
+      marginTop: Spacing.s,
+      marginBottom: 2,
+    },
+    bulletRow: {
+      flexDirection: "row",
+      alignItems: "flex-start",
+      marginBottom: 4,
+    },
+    bullet: {
+      color: theme.text,
+      marginRight: 6,
+      lineHeight: 18,
+    },
+    bulletText: {
+      flex: 1,
+      color: theme.text,
+      fontSize: FontSizes.normal,
+      lineHeight: 18,
+    },
+    highlight: {
+      fontWeight: "700",
+    },
+  });

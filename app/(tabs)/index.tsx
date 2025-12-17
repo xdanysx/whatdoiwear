@@ -1,9 +1,9 @@
 import Screen from "@/components/Screen";
 import { Colors } from "@/constants/theme";
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import { useColorScheme } from "@/hooks/use-color-scheme";
 import { Picker } from "@react-native-picker/picker";
 import * as ImagePicker from "expo-image-picker";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Alert,
   Image,
@@ -30,30 +30,136 @@ import {
 
 export default function AddClothingScreen() {
   const { width } = useWindowDimensions();
-  const isWide = Platform.OS === "web" && width >= 800; // z. B. ab 800px Breite „Desktop-Layout“
+  const isWide = Platform.OS === "web" && width >= 800;
 
   const colorScheme = useColorScheme();
   const theme = Colors[colorScheme ?? "light"];
 
+   const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        scrollView: {
+      backgroundColor: theme.background,
+    },
+    cardColumn: {
+      flexDirection: "column",
+      gap: 12,
+      width: "100%",
+    },
+    card: {
+      flexDirection: "row",
+      width: "100%",
+    },
+    containerColumn: {
+      width: "100%",
+      padding: 40,
+      justifyContent: "center",
+    },
+    container: {
+      width: "50%",
+      padding: 40,
+      justifyContent: "center",
+    },
+    imageText: {
+      color: theme.text,
+      alignSelf: "center",
+    },
+    imageColumn: {
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: theme.accent,
+      width: "80%",
+    },
+    image: {
+      width: "80%",
+      aspectRatio: 4 / 3,
+      marginRight: 16,
+      alignSelf: "center",
+    },
+    label: {
+      fontSize: 16,
+      fontWeight: "600",
+      marginTop: 8,
+      color: theme.text,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: theme.accent,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 8,
+      marginTop: 4,
+      color: theme.text,
+      backgroundColor: theme.background,
+    },
+    pickerWrapper: {
+      borderWidth: 1,
+      borderColor: theme.accent,
+      borderRadius: 8,
+      marginTop: 4,
+      overflow: "hidden",
+    },
+    chipContainer: {
+      flexDirection: "row",
+      flexWrap: "wrap",
+      gap: 8,
+      marginTop: 6,
+    },
+    chip: {
+      paddingHorizontal: 10,
+      paddingVertical: 6,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: theme.accent,
+      backgroundColor: theme.background
+    },
+    chipActive: {
+      backgroundColor: theme.accent,
+      borderColor: theme.accent,
+    },
+    chipText: {
+      color: theme.text,
+      fontSize: 13,
+    },
+    chipTextActive: {
+      color: theme.text,
+      fontWeight: "600",
+    },
+    switchRowInline: {
+      flexDirection: "row",
+      alignItems: "center",
+      marginTop: 4,
+    },
+    switchLabel: {
+      color: theme.text,
+    },
+    saveButton: {
+      marginTop: 20,
+      backgroundColor: theme.accent,
+      paddingVertical: 12,
+      borderRadius: 10,
+      alignItems: "center",
+    },
+    saveButtonText: {
+      color: theme.text,
+      fontWeight: "bold",
+      fontSize: 16,
+    },
+      }),
+    [theme]
+  );
+
+
   const [imageUri, setImageUri] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [category, setCategory] = useState<ClothingCategory>("T-Shirt");
-
-  // Mehrfachauswahl:
-  const [selectedColors, setSelectedColors] = useState<ClothingColor[]>([
-    "Schwarz",
-  ]);
-  const [selectedMaterials, setSelectedMaterials] = useState<
-    ClothingMaterial[]
-  >(["Baumwolle"]);
-  const [selectedStyles, setSelectedStyles] = useState<ClothingStyle[]>([
-    "Casual",
-  ]);
+  const [selectedColors, setSelectedColors] = useState<ClothingColor[]>([]);
+  const [selectedMaterials, setSelectedMaterials] = useState<ClothingMaterial[]>([]);
+  const [selectedStyles, setSelectedStyles] = useState<ClothingStyle[]>([]);
 
   const [rainproof, setRainproof] = useState(false);
   const [windproof, setWindproof] = useState(false);
 
-  // Bild aus Galerie auswählen (oder Kamera, wenn du willst)
   const pickImage = async () => {
     const permissionResult =
       await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -76,7 +182,6 @@ export default function AddClothingScreen() {
     }
   };
 
-  // Helper zum Ein-/Ausschalten von Auswahlchips
   const toggleColor = (c: ClothingColor) => {
     setSelectedColors((prev) =>
       prev.includes(c) ? prev.filter((x) => x !== c) : [...prev, c]
@@ -102,10 +207,7 @@ export default function AddClothingScreen() {
     }
 
     if (!selectedColors.length) {
-      Alert.alert(
-        "Fehlende Farbe",
-        "Bitte wähle mindestens eine Farbe aus."
-      );
+      Alert.alert("Fehlende Farbe", "Bitte wähle mindestens eine Farbe aus.");
       return;
     }
 
@@ -118,10 +220,7 @@ export default function AddClothingScreen() {
     }
 
     if (!selectedStyles.length) {
-      Alert.alert(
-        "Fehlender Stil",
-        "Bitte wähle mindestens einen Stil aus."
-      );
+      Alert.alert("Fehlender Stil", "Bitte wähle mindestens einen Stil aus.");
       return;
     }
 
@@ -140,16 +239,15 @@ export default function AddClothingScreen() {
 
       Alert.alert("Gespeichert", "Kleidungsstück wurde gespeichert.");
 
-      // Formular zurücksetzen
       setName("");
       setCategory("T-Shirt");
-      setSelectedColors(["Schwarz"]);
-      setSelectedMaterials(["Baumwolle"]);
-      setSelectedStyles(["Casual"]);
+      setSelectedColors([]);
+      setSelectedMaterials([]);
+      setSelectedStyles([]);
       setRainproof(false);
       setWindproof(false);
       setImageUri(null);
-    } catch (e) {
+    } catch {
       Alert.alert("Fehler", "Konnte Kleidungsstück nicht speichern.");
     }
   };
@@ -157,7 +255,6 @@ export default function AddClothingScreen() {
   return (
     <Screen title="Kleidung hinzufügen">
       <View style={[styles.cardColumn, isWide && styles.card]}>
-        {/* Bild-Vorschau */}
         <TouchableOpacity
           style={[styles.containerColumn, isWide && styles.container]}
           onPress={pickImage}
@@ -173,8 +270,7 @@ export default function AddClothingScreen() {
         </TouchableOpacity>
 
         <View style={[styles.containerColumn, isWide && styles.container]}>
-          {/* Name */}
-          <Text style={[styles.label, { color: theme.text }]}>Name</Text>
+          <Text style={styles.label}>Name</Text>
           <TextInput
             style={styles.input}
             placeholder="z.B. Schwarzer Hoodie"
@@ -182,7 +278,6 @@ export default function AddClothingScreen() {
             onChangeText={setName}
           />
 
-          {/* Kategorie */}
           <Text style={styles.label}>Typ</Text>
           <View style={styles.pickerWrapper}>
             <Picker
@@ -195,7 +290,6 @@ export default function AddClothingScreen() {
             </Picker>
           </View>
 
-          {/* Farben (Multi-Select Chips) */}
           <Text style={styles.label}>Farben</Text>
           <View style={styles.chipContainer}>
             {CLOTHING_COLORS.map((c) => {
@@ -219,7 +313,6 @@ export default function AddClothingScreen() {
             })}
           </View>
 
-          {/* Materialien (Multi-Select Chips) */}
           <Text style={styles.label}>Materialien</Text>
           <View style={styles.chipContainer}>
             {CLOTHING_MATERIALS.map((m) => {
@@ -243,7 +336,6 @@ export default function AddClothingScreen() {
             })}
           </View>
 
-          {/* Stile (Multi-Select Chips) */}
           <Text style={styles.label}>Stil</Text>
           <View style={styles.chipContainer}>
             {CLOTHING_STYLES.map((s) => {
@@ -267,35 +359,28 @@ export default function AddClothingScreen() {
             })}
           </View>
 
-          {/* Regendicht */}
           <Text style={styles.label}>Regendicht?</Text>
-          <View
-            style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}
-          >
-            <Text>Nein</Text>
+          <View style={styles.switchRowInline}>
+            <Text style={styles.switchLabel}>Nein</Text>
             <Switch
               value={rainproof}
               onValueChange={setRainproof}
               style={{ marginHorizontal: 8 }}
             />
-            <Text>Ja</Text>
+            <Text style={styles.switchLabel}>Ja</Text>
           </View>
 
-          {/* Winddicht */}
           <Text style={styles.label}>Winddicht?</Text>
-          <View
-            style={{ flexDirection: "row", alignItems: "center", marginTop: 4 }}
-          >
-            <Text>Nein</Text>
+          <View style={styles.switchRowInline}>
+            <Text style={styles.switchLabel}>Nein</Text>
             <Switch
               value={windproof}
               onValueChange={setWindproof}
               style={{ marginHorizontal: 8 }}
             />
-            <Text>Ja</Text>
+            <Text style={styles.switchLabel}>Ja</Text>
           </View>
 
-          {/* Speichern-Button */}
           <TouchableOpacity style={styles.saveButton} onPress={handleSave}>
             <Text style={styles.saveButtonText}>Speichern</Text>
           </TouchableOpacity>
@@ -304,102 +389,3 @@ export default function AddClothingScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  scrollView: {
-    backgroundColor: "#FFF",
-  },
-  cardColumn: {
-    flexDirection: "column",
-    gap: 12,
-    width: "100%",
-  },
-  card: {
-    flexDirection: "row",
-    width: "100%",
-  },
-  containerColumn: {
-    width: "100%",
-    padding: 40,
-    justifyContent: "center",
-  },
-  container: {
-    width: "50%",
-    padding: 40,
-    justifyContent: "center",
-  },
-  imageText: {
-    color: "#666",
-    alignSelf: "center",
-  },
-  imageColumn: {
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#222",
-    width: "80%",
-  },
-  image: {
-    width: "80%",
-    aspectRatio: 4 / 3,
-    marginRight: 16,
-    alignSelf: "center",
-  },
-  label: {
-    fontSize: 16,
-    fontWeight: "600",
-    marginTop: 8,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: "#aaa",
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 8,
-    marginTop: 4,
-  },
-  pickerWrapper: {
-    borderWidth: 1,
-    borderColor: "#aaa",
-    borderRadius: 8,
-    marginTop: 4,
-    overflow: "hidden",
-  },
-  chipContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 8,
-    marginTop: 6,
-  },
-  chip: {
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#555",
-    backgroundColor: "#111",
-  },
-  chipActive: {
-    backgroundColor: "#3b82f6",
-    borderColor: "#3b82f6",
-  },
-  chipText: {
-    color: "#ddd",
-    fontSize: 13,
-  },
-  chipTextActive: {
-    color: "#fff",
-    fontWeight: "600",
-  },
-  saveButton: {
-    marginTop: 20,
-    backgroundColor: "#3b82f6",
-    paddingVertical: 12,
-    borderRadius: 10,
-    alignItems: "center",
-  },
-  saveButtonText: {
-    color: "#fff",
-    fontWeight: "bold",
-    fontSize: 16,
-  },
-});

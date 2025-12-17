@@ -1,6 +1,4 @@
-import { OutfitView } from "@/components/OutfitView";
-import { Colors, FontSizes, Spacing } from "@/constants/theme";
-import { useColorScheme } from '@/hooks/use-color-scheme';
+import OutfitView from "@/components/OutfitView";
 import Screen from "@/components/Screen";
 import { WeatherPanel } from "@/components/WeatherView";
 import {
@@ -22,15 +20,11 @@ const ClothingGeneratorScreen: React.FC = () => {
   const [wardrobe, setWardrobe] = useState<ClothingItem[]>([]);
 
   // Temperatur-Settings (Slider)
-  const [prefs, setPrefs] =
-    useState<CategoryTemperaturePrefs>(DEFAULT_CATEGORY_PREFS);
+  const [prefs, setPrefs] = useState<CategoryTemperaturePrefs>(DEFAULT_CATEGORY_PREFS);
   const [prefsLoaded, setPrefsLoaded] = useState(false);
 
   // aus Wetter + Prefs abgeleitete Empfehlung
-  const [allowedCategories, setAllowedCategories] = useState<
-    ClothingCategory[]
-  >([]);
-  const [suggestion, setSuggestion] = useState<string | null>(null);
+  const [allowedCategories, setAllowedCategories] = useState<ClothingCategory[]>([]);
 
   // Prefs aus AsyncStorage laden
   useEffect(() => {
@@ -61,7 +55,6 @@ const ClothingGeneratorScreen: React.FC = () => {
     (w: WeatherResult | null, p: CategoryTemperaturePrefs) => {
       if (!w) {
         setAllowedCategories([]);
-        setSuggestion(null);
         return;
       }
 
@@ -72,20 +65,6 @@ const ClothingGeneratorScreen: React.FC = () => {
         .map(([cat]) => cat as ClothingCategory);
 
       setAllowedCategories(cats);
-
-      if (cats.length === 0) {
-        setSuggestion(
-          `Bei ${effectiveTemp.toFixed(
-            1
-          )}°C hast du noch keine passenden Kategorien in deinen Temperatureinstellungen hinterlegt.`
-        );
-      } else {
-        setSuggestion(
-          `Bei ${effectiveTemp.toFixed(
-            1
-          )}°C passen besonders: ${cats.join(", ")}.`
-        );
-      }
     },
     []
   );
